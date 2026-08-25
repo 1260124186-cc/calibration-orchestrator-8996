@@ -16,6 +16,7 @@ func (s *Server) captureMeasurement(w http.ResponseWriter, r *http.Request, id s
 		writeError(w, http.StatusConflict, service.ErrCaptureInProgress.Error())
 		return
 	}
+	defer s.service.FinishCaptureRequest(id)
 	measurement, campaign, err := s.service.CaptureMeasurement(id, input)
 	if err != nil {
 		status := http.StatusBadRequest
@@ -27,9 +28,6 @@ func (s *Server) captureMeasurement(w http.ResponseWriter, r *http.Request, id s
 		}
 		writeError(w, status, err.Error())
 		return
-	}
-	if !campaign.IsCollecting() {
-		s.service.FinishCaptureRequest(id)
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"measurement": measurement, "campaign": campaign})
 }

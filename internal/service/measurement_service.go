@@ -24,6 +24,7 @@ func (s *Service) CaptureMeasurement(campaignID string, input CaptureMeasurement
 	if !s.store.ClaimCaptureLease(campaignID) {
 		return model.Measurement{}, model.Campaign{}, ErrCaptureInProgress
 	}
+	defer s.store.ReleaseCaptureLease(campaignID)
 	if !campaign.IsCollecting() {
 		return model.Measurement{}, model.Campaign{}, ErrCampaignNotCollecting
 	}
@@ -60,7 +61,6 @@ func (s *Service) CaptureMeasurement(campaignID string, input CaptureMeasurement
 	now := s.now()
 	s.store.AppendEvent(model.Event{CampaignID: campaign.ID, InstrumentCode: campaign.InstrumentCode, Kind: model.EventMeasurementCaptured, Message: fmt.Sprintf("%s channel captured as %s", channel, assessment), OccurredAt: now})
 	if s.campaignHasAllChannels(campaign) {
-		s.store.ReleaseCaptureLease(campaignID)
 		updated, updateErr := s.store.UpdateCampaign(campaign.ID, func(current *model.Campaign) error {
 			if !current.IsCollecting() {
 				return ErrCampaignNotCollecting
