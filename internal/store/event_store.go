@@ -18,21 +18,8 @@ func (m *Memory) EventsForCampaign(campaignID string) []model.Event {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	result := make([]model.Event, 0)
-	scope := m.reportScopes[campaignID]
 	for _, event := range m.events {
-		if event.CampaignID == campaignID || (scope != "" && event.InstrumentCode == scope) {
-			result = append(result, event.Copy())
-		}
-	}
-	return result
-}
-
-func (m *Memory) EventsForInstrument(instrumentCode string) []model.Event {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	result := make([]model.Event, 0)
-	for _, event := range m.events {
-		if event.InstrumentCode == instrumentCode {
+		if event.CampaignID == campaignID {
 			result = append(result, event.Copy())
 		}
 	}

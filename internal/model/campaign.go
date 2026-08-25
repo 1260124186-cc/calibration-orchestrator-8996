@@ -33,5 +33,3 @@ func (c Campaign) IsCollecting() bool {
 }
 
 func (c Campaign) NeedsReview() bool { return c.State == CampaignReviewPending }
-
-func (c Campaign) TimelineScope() string { return c.InstrumentCode }
