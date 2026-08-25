@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "name": "calibration-orchestrator",
+  "summary": "管理科研设施仪器校准活动、测量采集与复核的后端服务。",
+  "project_type": "科研设施校准 API 服务",
+  "delivery_intro": "一款后端服务，处理实验仪器登记、校准活动采样、多通道评估和复核报告。",
+  "user_roles": [
+    "现场工程师",
+    "复核员",
+    "设施管理员"
+  ],
+  "entities": [
+    "仪器",
+    "校准活动",
+    "测量记录",
+    "复核结论",
+    "业务事件"
+  ],
+  "workflows": [
+    {
+      "id": "register-instrument",
+      "name": "登记仪器",
+      "actor": "现场工程师",
+      "entry": "POST /v1/instruments",
+      "steps": [
+        "提交编码、名称和部署地点",
+        "校验唯一编码并保存 active 仪器"
+      ],
+      "success": "返回可参与校准的仪器",
+      "failure": "空字段或重复编码被拒绝",
+      "verification": "创建后读取仪器列表"
+    },
+    {
+      "id": "capture-calibration",
+      "name": "发起并采集校准活动",
+      "actor": "现场工程师",
+      "entry": "POST /v1/campaigns 与 measurements 接口",
+      "steps": [
+        "为已登记仪器发起采集活动",
+        "逐个提交必需通道的测量值"
+      ],
+      "success": "活动进入 review_pending",
+      "failure": "缺少通道、重复通道或非法数值被拒绝",
+      "verification": "读取活动详情确认通道状态"
+    },
+    {
+      "id": "review-calibration",
+      "name": "复核校准活动",
+      "actor": "复核员",
+      "entry": "POST /v1/campaigns/{id}/review",
+      "steps": [
+        "读取待复核活动的通道评估",
+        "提交通过或重新采样结论"
+      ],
+      "success": "活动进入 verified 或 resample_required",
+      "failure": "未完成采集时不能复核",
+      "verification": "读取活动报告和事件时间线"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "internal/model",
+      "workflow_ids": [
+        "register-instrument",
+        "capture-calibration",
+        "review-calibration"
+      ]
+    },
+    {
+      "package": "internal/catalog",
+      "workflow_ids": [
+        "capture-calibration"
+      ]
+    },
+    {
+      "package": "internal/store",
+      "workflow_ids": [
+        "register-instrument",
+        "capture-calibration",
+        "review-calibration"
+      ]
+    },
+    {
+      "package": "internal/service",
+      "workflow_ids": [
+        "register-instrument",
+        "capture-calibration",
+        "review-calibration"
+      ]
+    },
+    {
+      "package": "internal/api",
+      "workflow_ids": [
+        "register-instrument",
+        "capture-calibration",
+        "review-calibration"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "仪器接口",
+      "workflow_ids": [
+        "register-instrument"
+      ]
+    },
+    {
+      "name": "活动和测量接口",
+      "workflow_ids": [
+        "capture-calibration"
+      ]
+    },
+    {
+      "name": "复核和报告接口",
+      "workflow_ids": [
+        "review-calibration"
+      ]
+    }
+  ]
+}
