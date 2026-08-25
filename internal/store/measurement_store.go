@@ -8,8 +8,8 @@ import (
 func (m *Memory) PutMeasurement(measurement model.Measurement) bool {
 	release := m.beginMeasurementMutation()
 	defer release()
-	m.mu.RLock()
-	defer m.mu.RUnlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	values := m.measurements[measurement.CampaignID]
 	if values == nil {
 		values = map[string]model.Measurement{}

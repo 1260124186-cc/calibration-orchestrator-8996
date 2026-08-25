@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"example.com/calibration-orchestrator/internal/catalog"
 	"example.com/calibration-orchestrator/internal/model"
 	"fmt"
@@ -66,6 +67,13 @@ func (s *Service) CaptureMeasurement(campaignID string, input CaptureMeasurement
 			return nil
 		})
 		if updateErr != nil {
+			if errors.Is(updateErr, ErrCampaignNotCollecting) {
+				// Another concurrent capture already transitioned the campaign to
+				// review pending. The measurement was saved and its event recorded,
+				// so this is not a failure for the caller.
+				updated, _ = s.store.GetCampaign(campaign.ID)
+				return measurement, updated, nil
+			}
 			return model.Measurement{}, model.Campaign{}, updateErr
 		}
 		campaign = updated
