@@ -1,0 +1,76 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "CALIBRATION_ADDR=127.0.0.1:18184 go run ./cmd/calibration-server",
+    "startup_timeout_seconds": 20,
+    "health": {
+      "url": "http://127.0.0.1:18184/health",
+      "method": "GET",
+      "status": 200,
+      "contains": "ready"
+    },
+    "api": {
+      "url": "http://127.0.0.1:18184/v1/instruments",
+      "method": "GET",
+      "status": 200,
+      "contains": "instruments"
+    }
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "register-instrument",
+      "url": "http://127.0.0.1:18184/v1/instruments",
+      "method": "POST",
+      "body": "{\"code\":\"AUD-01\",\"label\":\"North Array\",\"site\":\"Hall-A\"}",
+      "status": 201,
+      "contains": "AUD-01"
+    },
+    {
+      "workflow_id": "capture-calibration",
+      "url": "http://127.0.0.1:18184/v1/campaigns",
+      "method": "POST",
+      "body": "{\"instrument_code\":\"AUD-01\",\"operator\":\"Mina\",\"profile\":\"standard\"}",
+      "status": 201,
+      "contains": "campaign-000001"
+    },
+    {
+      "workflow_id": "capture-calibration",
+      "url": "http://127.0.0.1:18184/v1/campaigns/campaign-000001/measurements",
+      "method": "POST",
+      "body": "{\"channel\":\"thermal\",\"value\":21.2,\"observed_at\":\"2026-08-25T09:00:00Z\"}",
+      "status": 201,
+      "contains": "thermal"
+    },
+    {
+      "workflow_id": "capture-calibration",
+      "url": "http://127.0.0.1:18184/v1/campaigns/campaign-000001/measurements",
+      "method": "POST",
+      "body": "{\"channel\":\"vibration\",\"value\":1.4,\"observed_at\":\"2026-08-25T09:01:00Z\"}",
+      "status": 201,
+      "contains": "vibration"
+    },
+    {
+      "workflow_id": "capture-calibration",
+      "url": "http://127.0.0.1:18184/v1/campaigns/campaign-000001/measurements",
+      "method": "POST",
+      "body": "{\"channel\":\"optical\",\"value\":1.01,\"observed_at\":\"2026-08-25T09:02:00Z\"}",
+      "status": 201,
+      "contains": "review_pending"
+    },
+    {
+      "workflow_id": "review-calibration",
+      "url": "http://127.0.0.1:18184/v1/campaigns/campaign-000001/review",
+      "method": "POST",
+      "body": "{\"reviewer\":\"Chen\",\"approved\":true,\"notes\":\"field sequence complete\"}",
+      "status": 200,
+      "contains": "verified"
+    },
+    {
+      "workflow_id": "review-calibration",
+      "url": "http://127.0.0.1:18184/v1/reports/campaigns/campaign-000001",
+      "method": "GET",
+      "status": 200,
+      "contains": "critical_channels"
+    }
+  ]
+}
