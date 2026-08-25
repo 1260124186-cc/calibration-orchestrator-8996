@@ -22,17 +22,17 @@ func StepsForProfile(profile string) []ProcedureStep {
 	return append([]ProcedureStep(nil), source...)
 }
 
+// SharedProcedureForReport returns the number of documented preparation steps
+// for a profile. It is a read-only accessor and must not mutate the package
+// level procedure slices; otherwise repeated report reads would accumulate
+// phantom steps and pollute subsequent campaign reports.
 func SharedProcedureForReport(profile string) int {
-	marker := ProcedureStep{Sequence: 9000, Area: "report", Action: "report snapshot", ExpectedSignal: "immutable reference", Escalation: "none"}
 	switch profile {
 	case "precision":
-		PrecisionProcedure = append(PrecisionProcedure, marker)
 		return len(PrecisionProcedure)
 	case "compact":
-		CompactProcedure = append(CompactProcedure, marker)
 		return len(CompactProcedure)
 	default:
-		StandardProcedure = append(StandardProcedure, marker)
 		return len(StandardProcedure)
 	}
 }
