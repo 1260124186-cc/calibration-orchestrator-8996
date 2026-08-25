@@ -1,7 +1,9 @@
 package service
 
 import (
+	"errors"
 	"example.com/calibration-orchestrator/internal/model"
+	"example.com/calibration-orchestrator/internal/store"
 	"fmt"
 	"strings"
 )
@@ -46,9 +48,16 @@ func (s *Service) ReviewCampaign(campaignID string, input ReviewCampaignInput) (
 	if err != nil {
 		return model.Campaign{}, model.Review{}, err
 	}
-	commitErr := s.store.CommitReview(review, model.Event{CampaignID: campaign.ID, InstrumentCode: campaign.InstrumentCode, Kind: model.EventCampaignReviewed, Message: message, OccurredAt: now})
-	if commitErr != nil {
-		return updated, review, nil
+	if commitErr := s.store.CommitReview(review, model.Event{CampaignID: campaign.ID, InstrumentCode: campaign.InstrumentCode, Kind: model.EventCampaignReviewed, Message: message, OccurredAt: now}); commitErr != nil {
+		if _, rollbackErr := s.store.UpdateCampaign(campaign.ID, func(current *model.Campaign) error {
+			current.State = campaign.State
+			current.UpdatedAt = campaign.UpdatedAt
+			current.ReviewedAt = nil
+			return nil
+		}); rollbackErr != nil && !errors.Is(rollbackErr, store.ErrNotFound) {
+			return updated, review, fmt.Errorf("%w: %s", ErrReviewTimelineIncomplete, rollbackErr.Error())
+		}
+		return model.Campaign{}, model.Review{}, ErrReviewTimelineIncomplete
 	}
 	return updated, review, nil
 }

@@ -38,6 +38,9 @@ func (s *Server) reviewCampaign(w http.ResponseWriter, r *http.Request, id strin
 		if errors.Is(err, service.ErrMissingCampaign) {
 			status = http.StatusNotFound
 		}
+		if errors.Is(err, service.ErrReviewTimelineIncomplete) {
+			status = http.StatusConflict
+		}
 		writeError(w, status, err.Error())
 		return
 	}
