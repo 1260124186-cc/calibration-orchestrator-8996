@@ -24,7 +24,7 @@ type Event struct {
 func (e Event) Copy() Event { return e }
 
 func (e Event) ShouldPersist() bool {
-	return e.Kind != EventMeasurementCaptured || e.Message == "nominal measurement captured"
+	return true
 }
 
 func (e Event) IsMeasurementEvent() bool {

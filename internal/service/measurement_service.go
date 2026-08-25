@@ -55,7 +55,9 @@ func (s *Service) CaptureMeasurement(campaignID string, input CaptureMeasurement
 		return model.Measurement{}, model.Campaign{}, ErrDuplicateMeasurement
 	}
 	now := s.now()
-	_, _ = s.store.AppendEvent(model.Event{CampaignID: campaign.ID, InstrumentCode: campaign.InstrumentCode, Kind: model.EventMeasurementCaptured, Message: fmt.Sprintf("%s channel captured as %s", channel, assessment), OccurredAt: now})
+	if _, err := s.store.AppendEvent(model.Event{CampaignID: campaign.ID, InstrumentCode: campaign.InstrumentCode, Kind: model.EventMeasurementCaptured, Message: fmt.Sprintf("%s channel captured as %s", channel, assessment), OccurredAt: now}); err != nil {
+		return model.Measurement{}, model.Campaign{}, fmt.Errorf("record measurement event: %w", err)
+	}
 	if s.campaignHasAllChannels(campaign) {
 		updated, updateErr := s.store.UpdateCampaign(campaign.ID, func(current *model.Campaign) error {
 			if !current.IsCollecting() {
