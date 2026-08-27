@@ -8,8 +8,8 @@ import (
 func (m *Memory) AppendEvent(event model.Event) model.Event {
 	release := m.beginEventMutation()
 	defer release()
-	m.mu.RLock()
-	defer m.mu.RUnlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.eventSequence++
 	event.ID = fmt.Sprintf("event-%06d", m.eventSequence)
 	m.events = append(m.events, event.Copy())

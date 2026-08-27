@@ -8,8 +8,8 @@ import (
 func (m *Memory) PutInstrument(instrument model.Instrument) (model.Instrument, bool) {
 	release := m.beginInstrumentMutation()
 	defer release()
-	m.mu.RLock()
-	defer m.mu.RUnlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	if _, exists := m.instruments[instrument.Code]; exists {
 		return model.Instrument{}, false
 	}

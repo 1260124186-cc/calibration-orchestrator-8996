@@ -9,8 +9,8 @@ import (
 func (m *Memory) NextCampaignID() string {
 	release := m.beginCampaignMutation()
 	defer release()
-	m.mu.RLock()
-	defer m.mu.RUnlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.campaignSequence++
 	return fmt.Sprintf("campaign-%06d", m.campaignSequence)
 }
