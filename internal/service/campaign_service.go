@@ -60,5 +60,5 @@ func (s *Service) campaignHasAllChannels(campaign model.Campaign) bool {
 }
 
 func (s *Service) TimelineFor(campaign model.Campaign) []model.Event {
-	return s.store.EventsForInstrument(campaign.TimelineScope())
+	return s.store.EventsForCampaign(campaign.ID)
 }

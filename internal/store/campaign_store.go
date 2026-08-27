@@ -17,7 +17,6 @@ func (m *Memory) PutCampaign(campaign model.Campaign) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.campaigns[campaign.ID] = campaign.Copy()
-	m.reportScopes[campaign.ID] = campaign.InstrumentCode
 }
 
 func (m *Memory) GetCampaign(id string) (model.Campaign, bool) {
